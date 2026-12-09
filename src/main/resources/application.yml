@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: student-api
+  datasource:
+    # Values come from environment variables
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:studentdb}?sslmode=${DB_SSLMODE:require}
+    username: ${DB_USER:labadmin}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update   
+    open-in-view: false
+
+server:
+  port: 8080
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-components: always
+      show-details: never
+  health:
+    diskspace:
+      enabled: false
+    ping:
+      enabled: false

@@ -1,0 +1,8 @@
+target/
+.idea/
+.vscode/
+*.iml
+*.pem
+*.env
+app.env
+lab-ids.env
