@@ -97,3 +97,6 @@ jobs:
           docker tag ${{ env.IMAGE_NAME }}:${{ github.sha }} $IMAGE_URI
           docker push $IMAGE_URI
           echo "Pushed image: $IMAGE_URI" >> $GITHUB_STEP_SUMMARY
+
+
+    #repo changes to public and token changed
