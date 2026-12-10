@@ -12,7 +12,7 @@ permissions:
 env:
   AWS_REGION: ap-south-1
   ECR_REPOSITORY: student-api
-  SONAR_ORGANIZATION: pramukaNavodh          
+  SONAR_ORGANIZATION: pramukanavodh          #updated to match URL
   SONAR_PROJECT_KEY: pramukaNavodh_student-api  
   IMAGE_NAME: student-api
 
