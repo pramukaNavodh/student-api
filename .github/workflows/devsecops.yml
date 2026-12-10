@@ -12,7 +12,7 @@ permissions:
 env:
   AWS_REGION: ap-south-1
   ECR_REPOSITORY: student-api
-  SONAR_ORGANIZATION: pramukanavodh          #updated to match URL
+  SONAR_ORGANIZATION: pramukaNavodh          
   SONAR_PROJECT_KEY: pramukaNavodh_student-api  
   IMAGE_NAME: student-api
 
@@ -45,7 +45,6 @@ jobs:
           -Dsonar.organization=${{ env.SONAR_ORGANIZATION }}
           -Dsonar.projectKey=${{ env.SONAR_PROJECT_KEY }}
           -Dsonar.host.url=https://sonarcloud.io
-          -Dsonar.exclusions=.github/**
           -Dsonar.qualitygate.wait=true
 
       # 3. CONTAINER PACKAGING (tag = Git commit SHA)
@@ -54,7 +53,7 @@ jobs:
 
       # 4. VULNERABILITY SCANNING - Trivy
       - name: Trivy report (HIGH and CRITICAL, informational)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
           format: table
@@ -73,13 +72,21 @@ jobs:
           path: trivy-report.txt
             #bug fixed - version corrected
       - name: Trivy gate (fail on CRITICAL)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: ${{ env.IMAGE_NAME }}:${{ github.sha }}
           format: table
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+     #temp part for testing
+      - name: DEBUG show OIDC claims
+        run: |
+          TOKEN=$(curl -sH "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" | jq -r .value)
+          P=$(echo "$TOKEN" | cut -d. -f2 | tr '_-' '/+')
+          while [ $(( ${#P} % 4 )) -ne 0 ]; do P="${P}="; done
+          echo "$P" | base64 -d | jq '{iss, aud, sub}'
 
       # 5. PUBLISH TO AMAZON ECR (only reached if everything above passed)
       - name: Configure AWS credentials (OIDC)
@@ -98,6 +105,3 @@ jobs:
           docker tag ${{ env.IMAGE_NAME }}:${{ github.sha }} $IMAGE_URI
           docker push $IMAGE_URI
           echo "Pushed image: $IMAGE_URI" >> $GITHUB_STEP_SUMMARY
-
-
-    #repo changes to public and token changed
